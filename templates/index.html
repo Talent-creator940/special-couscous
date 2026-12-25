@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TalentC AI | Learn Across Africa</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,sans-serif}body{background:#050816;color:#fff;overflow-x:hidden}
+.grad{background:linear-gradient(90deg,#22c55e,#facc15,#f97316,#ec4899,#38bdf8);-webkit-background-clip:text;color:transparent}
+.glass{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px)}
+.card{transition:.3s}.card:hover{transform:translateY(-6px);border-color:#22c55e}
+.btn{transition:.25s}.btn:hover{transform:translateY(-2px) scale(1.02)}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.45;z-index:-1;animation:float 8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-40px) translateX(30px)}}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.msg{animation:pop .35s both;max-width:88%;padding:14px 16px;border-radius:22px;line-height:1.65;white-space:pre-wrap}
+.user{background:linear-gradient(135deg,#16a34a,#f59e0b);color:#111;margin-left:auto;border-bottom-right-radius:6px;font-weight:600}
+.ai{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-bottom-left-radius:6px}
+.typing span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin:2px;animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-7px);opacity:.4}}
+select,input{color:#111}.chip{cursor:pointer;transition:.25s}.chip:hover{background:#22c55e;color:#111}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}
+</style></head><body>
+<div class="blob w-80 h-80 bg-green-500 -left-24 top-0"></div>
+<div class="blob w-80 h-80 bg-orange-500 right-0 top-64"></div>
+<div class="blob w-72 h-72 bg-sky-500 left-1/3 bottom-0"></div>
+
+<div class="flex min-h-screen">
+<!-- SIDEBAR -->
+<aside class="hidden lg:flex flex-col w-80 p-5 glass sticky top-0 h-screen">
+<div class="flex items-center gap-3">
+<div class="w-14 h-14 rounded-2xl grid place-items-center text-3xl font-black bg-gradient-to-br from-green-400 via-yellow-400 to-orange-500 text-black">T</div>
+<div><b class="text-2xl">Talent<span class="text-green-400">C</span> AI</b>
+<p class="text-xs text-slate-400">Learn Across Africa 🌍</p></div></div>
+
+<button class="btn w-full bg-white text-black font-black p-4 rounded-2xl mt-7" onclick="newChat()">＋ New Lesson</button>
+
+<p class="text-xs font-bold text-slate-400 mt-7 mb-2">STUDY MODES</p>
+<div class="grid grid-cols-2 gap-2 text-sm">
+<button class="glass card rounded-2xl p-3 text-left" onclick="setMode('teacher')">👩🏾‍🏫 Teacher</button>
+<button class="glass card rounded-2xl p-3 text-left" onclick="setMode('quiz')">🎯 Quiz Me</button>
+<button class="glass card rounded-2xl p-3 text-left" onclick="setMode('revision')">📚 Revision</button>
+<button class="glass card rounded-2xl p-3 text-left" onclick="setMode('flashcards')">🃏 Flashcards</button>
+<button class="glass card rounded-2xl p-3 text-left" onclick="setMode('timetable')">🗓️ Timetable</button>
+<button class="glass card rounded-2xl p-3 text-left" onclick="setMode('coding')">💻 Coding</button>
+</div>
+
+<p class="text-xs font-bold text-slate-400 mt-7 mb-2">MY SCHOOL</p>
+<button class="glass rounded-2xl p-4 text-left mb-2" onclick="showProgress()">📊 My Progress</button>
+<button class="glass rounded-2xl p-4 text-left mb-2" onclick="loadHistory()">🕘 History</button>
+<button class="glass rounded-2xl p-4 text-left" onclick="openAuth()">👤 Login / Register</button>
+
+<div class="mt-auto glass rounded-3xl p-4">
+<b id="userName">Mhoro, Learner 👋</b>
+<p class="text-xs text-slate-400 mt-1">Built in Zimbabwe by Tinashe Chabwinja for students across Africa.</p>
+<p id="health" class="text-xs text-green-400 mt-2">● Checking AI...</p></div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 max-w-5xl mx-auto w-full px-4 pb-36 lg:pb-10">
+<header class="sticky top-0 z-40 glass -mx-4 px-4 py-3 flex justify-between items-center">
+<div class="lg:hidden flex items-center gap-2">
+<div class="w-10 h-10 rounded-xl grid place-items-center font-black bg-gradient-to-br from-green-400 to-orange-500 text-black">T</div>
+<b>TalentC AI</b></div>
+<div class="hidden lg:block"><b>AI Teacher</b> <span class="text-slate-400 text-sm">• ZIMSEC style • Shona • Ndebele • English</span></div>
+<div class="flex gap-2">
+<button class="btn glass px-4 py-2 rounded-full text-sm" onclick="showProgress()">📊 Progress</button>
+<button class="btn bg-green-400 text-black font-black px-4 py-2 rounded-full text-sm" onclick="openAuth()">Login</button>
+</div></header>
+
+<section id="hero" class="text-center py-10">
+<span class="glass rounded-full px-4 py-1.5 text-sm">🌍 Zimbabwe • Zambia • Malawi • Botswana • Kenya • Nigeria</span>
+<h1 class="text-5xl md:text-7xl font-black leading-[1.03] mt-6">Learn smarter,<br><span class="grad">anywhere in Africa.</span></h1>
+<p class="text-slate-400 text-lg mt-5 max-w-2xl mx-auto">Ask school questions, upload notebook photos, practise quizzes, and learn in English, Shona or Ndebele.</p>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8 text-left">
+<button class="glass card rounded-3xl p-5" onclick="quick('Explain algebra with a simple example')"><span class="text-3xl">🧮</span><b class="block mt-2">Mathematics</b><span class="text-slate-400 text-sm">Algebra, geometry</span></button>
+<button class="glass card rounded-3xl p-5" onclick="quick('Explain photosynthesis simply')"><span class="text-3xl">🔬</span><b class="block mt-2">Science</b><span class="text-slate-400 text-sm">Biology, physics</span></button>
+<button class="glass card rounded-3xl p-5" onclick="quick('Help me write a good essay introduction')"><span class="text-3xl">✍🏾</span><b class="block mt-2">English</b><span class="text-slate-400 text-sm">Essays, grammar</span></button>
+<button class="glass card rounded-3xl p-5" onclick="setMode('coding');quick('Teach me Python for beginners')"><span class="text-3xl">💻</span><b class="block mt-2">Coding & AI</b><span class="text-slate-400 text-sm">Python basics</span></button>
+</div></section>
+
+<!-- CONTROLS -->
+<div class="glass rounded-[1.8rem] p-4 grid grid-cols-2 md:grid-cols-4 gap-3 sticky top-[68px] z-30">
+<select id="level" class="p-3 rounded-2xl font-semibold">
+<option>Grade 7</option><option selected>Form 1-4</option><option>Form 5-6</option></select>
+<select id="subject" class="p-3 rounded-2xl font-semibold">
+<option>Mathematics 4004</option><option>Combined Science 4003</option>
+<option>English Language 4005</option><option>Computer Science 4021</option>
+<option>Heritage Studies</option><option>Shona 4007</option><option>Ndebele 4068</option>
+<option>Geography 4022</option><option>History 4044</option><option>Commerce 4049</option>
+<option>Agriculture 4001</option><option>Biology 4025</option></select>
+<select id="language" class="p-3 rounded-2xl font-semibold">
+<option value="english">🇬🇧 English</option><option value="shona">Shona</option>
+<option value="ndebele">Ndebele</option><option value="simple">Simple English</option></select>
+<select id="mode" class="p-3 rounded-2xl font-semibold">
+<option value="teacher">👩🏾‍🏫 Teacher Mode</option><option value="revision">📚 Revision</option>
+<option value="quiz">🎯 Quiz Me</option><option value="mark">✅ Mark My Answer</option>
+<option value="flashcards">🃏 Flashcards</option><option value="timetable">🗓️ Timetable</option>
+<option value="sbp">🧪 SBP Guide</option><option value="coding">💻 Coding/AI</option>
+<option value="career">🎓 Careers</option></select>
+</div>
+
+<div class="flex gap-2 overflow-x-auto py-4 text-sm">
+<span class="chip glass px-4 py-2 rounded-full whitespace-nowrap" onclick="quick('Solve 2x + 6 = 14')">Solve 2x + 6 = 14</span>
+<span class="chip glass px-4 py-2 rounded-full whitespace-nowrap" onclick="quick('Quiz me on fractions')">Quiz: Fractions</span>
+<span class="chip glass px-4 py-2 rounded-full whitespace-nowrap" onclick="quick('Explain cells in simple words')">Explain Cells</span>
+<span class="chip glass px-4 py-2 rounded-full whitespace-nowrap" onclick="quick('Make me a study timetable')">Study Timetable</span>
+<span class="chip glass px-4 py-2 rounded-full whitespace-nowrap" onclick="quick('Careers with Mathematics and Science')">Careers</span>
+</div>
+
+<div id="chat" class="space-y-4 py-2"></div>
+</main></div>
+
+<!-- INPUT -->
+<div class="fixed bottom-16 lg:bottom-5 inset-x-0 z-40 px-4">
+<div class="max-w-4xl mx-auto glass rounded-[2rem] p-2 flex items-end gap-2 shadow-2xl">
+<label class="btn glass w-12 h-12 shrink-0 rounded-full grid place-items-center text-xl cursor-pointer" title="Upload photo/PDF">📎
+<input id="file" type="file" accept="image/*,.pdf,audio/*" class="hidden" onchange="uploadFile()"></label>
+<textarea id="input" rows="1" placeholder="Ask TalentC AI... e.g. Explain algebra in Shona"
+class="flex-1 bg-transparent outline-none resize-none p-3 max-h-32 placeholder:text-slate-400"
+onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea>
+<button class="btn glass w-12 h-12 shrink-0 rounded-full text-xl" onclick="voice()" title="Voice">🎤</button>
+<button class="btn bg-gradient-to-r from-green-400 to-yellow-400 text-black font-black w-12 h-12 shrink-0 rounded-full text-xl" onclick="send()">➤</button>
+</div>
+<p class="text-center text-[11px] text-slate-500 mt-2">TalentC AI can make mistakes. Check important answers with your teacher. No exam leaks.</p>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass grid grid-cols-4 text-center text-xs py-2">
+<button onclick="newChat()">🏠<br>Home</button>
+<button onclick="setMode('quiz');quick('Quiz me')">🎯<br>Quiz</button>
+<button onclick="showProgress()">📊<br>Progress</button>
+<button onclick="openAuth()">👤<br>Account</button>
+</nav>
+
+<!-- AUTH MODAL -->
+<div id="auth" class="hidden fixed inset-0 z-[100] bg-black/70 grid place-items-center p-4">
+<div class="glass rounded-[2rem] p-6 w-full max-w-md bg-[#0b1020]">
+<div class="flex justify-between"><h2 class="text-2xl font-black">Welcome 👋</h2>
+<button onclick="auth.classList.add('hidden')">✕</button></div>
+<input id="aName" class="w-full p-4 rounded-2xl mt-4" placeholder="Full name (register only)">
+<input id="aEmail" class="w-full p-4 rounded-2xl mt-3" placeholder="Email">
+<input id="aPass" type="password" class="w-full p-4 rounded-2xl mt-3" placeholder="Password">
+<input id="aSchool" class="w-full p-4 rounded-2xl mt-3" placeholder="School name">
+<input id="aCode" class="w-full p-4 rounded-2xl mt-3" placeholder="School code">
+<div class="grid grid-cols-2 gap-3 mt-4">
+<button class="btn bg-green-400 text-black font-black p-4 rounded-2xl" onclick="authAction('/login')">Login</button>
+<button class="btn bg-white text-black font-black p-4 rounded-2xl" onclick="authAction('/register')">Register</button>
+</div><p id="authMsg" class="text-sm text-slate-400 mt-3"></p></div></div>
+
+<script>
+const chat=document.getElementById("chat"),input=document.getElementById("input");
+function addMsg(text,who){
+ const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ chat.appendChild(d);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});return d;
+}
+function typing(){
+ const d=document.createElement("div");d.className="msg ai typing";
+ d.innerHTML="<span></span><span></span><span></span>";chat.appendChild(d);return d;
+}
+function setMode(m){document.getElementById("mode").value=m;input.focus()}
+function quick(q){input.value=q;send()}
+function newChat(){chat.innerHTML="";welcome();window.scrollTo(0,0)}
+function welcome(){
+ addMsg("Mhoro! 👋 I am TalentC AI, created in Zimbabwe for students across Africa.\n\nChoose your level, subject, language and mode above, then ask me anything.\n\nTry: Solve 2x + 6 = 14","ai");
+}
+async function send(){
+ const text=input.value.trim();if(!text)return;
+ document.getElementById("hero").style.display="none";
+ addMsg(text,"user");input.value="";
+ const t=typing();
+ try{
+  const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:text,
+    level:document.getElementById("level").value,
+    subject:document.getElementById("subject").value,
+    language:document.getElementById("language").value,
+    mode:document.getElementById("mode").value,topic:"General"})});
+  const d=await r.json();t.remove();addMsg(d.answer||"Try again.","ai");
+ }catch(e){t.remove();addMsg("Network problem. Check data and try again.","ai")}
+}
+async function uploadFile(){
+ const f=document.getElementById("file").files[0];if(!f)return;
+ document.getElementById("hero").style.display="none";
+ addMsg("📎 "+f.name,"user");const t=typing();
+ const fd=new FormData();fd.append("file",f);
+ try{
+  const r=await fetch("/upload",{method:"POST",body:fd});
+  const d=await r.json();t.remove();addMsg(d.answer||"Upload failed.","ai");
+ }catch(e){t.remove();addMsg("Upload failed. Try smaller photo.","ai")}
+ document.getElementById("file").value="";
+}
+function voice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return alert("Voice typing not supported on this browser. Use keyboard mic.");
+ const rec=new SR();rec.lang="en-ZW";rec.start();
+ rec.onresult=e=>{input.value=e.results[0][0].transcript;send()};
+}
+function openAuth(){document.getElementById("auth").classList.remove("hidden")}
+async function authAction(url){
+ const body={name:aName.value,email:aEmail.value,password:aPass.value,
+  school_name:aSchool.value,school_code:aCode.value};
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const d=await r.json();authMsg.textContent=d.answer||"";
+ if(d.ok){userName.textContent="Mhoro, "+d.user.name+" 👋";
+  setTimeout(()=>auth.classList.add("hidden"),700);addMsg(d.answer,"ai")}
+}
+async function showProgress(){
+ const r=await fetch("/progress");const d=await r.json();
+ if(!d.ok)return openAuth();
+ addMsg("📊 My Progress\nQuestions: "+d.total+
+  "\nSubjects: "+JSON.stringify(d.subjects,null,1)+
+  "\nModes: "+JSON.stringify(d.modes,null,1),"ai");
+}
+async function loadHistory(){
+ const r=await fetch("/history");const d=await r.json();
+ if(!d.ok)return openAuth();
+ if(!d.history.length)return addMsg("No history yet. Ask your first question.","ai");
+ d.history.slice(-10).forEach(h=>{addMsg(h.question,"user");addMsg(h.answer,"ai")});
+}
+async function init(){
+ welcome();
+ try{
+  const h=await (await fetch("/health")).json();
+  health.textContent=h.brains&&h.brains.safety?"● AI Online • Safety On":"● AI Online";
+  const me=await (await fetch("/me")).json();
+  if(me.ok)userName.textContent="Mhoro, "+me.user.name+" 👋";
+ }catch(e){health.textContent="● AI waking up..."}
+}
+init();
+</script></body></html>
