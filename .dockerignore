@@ -1,0 +1,52 @@
+# Git / editor
+.git
+.gitignore
+.github
+.vscode
+.idea
+.DS_Store
+
+# Secrets, never in Docker image
+.env
+.env.*
+!.env.example
+
+# Python cache / virtualenv
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.mypy_cache
+.venv
+venv
+env
+
+# Local database / logs / uploads
+*.db
+*.sqlite
+*.sqlite3
+instance
+*.log
+uploads
+tmp
+temp
+
+# Frontend build junk
+node_modules
+dist
+build
+.next
+coverage
+
+# Docker / docs, not needed inside image
+Dockerfile
+.dockerignore
+README.md
+*.md
+!templates/**/*.md
+
+# OS junk
+Thumbs.db
+Desktop.ini
