@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>TalentC AI</title>
+<meta name="theme-color" content="#ffffff">
+<style>
+:root{--keyboard:0px}
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;color:#171717;background:#fff7ed;background-image:radial-gradient(#fed7aa 1.2px,transparent 1.2px),radial-gradient(#bbf7d0 1.2px,transparent 1.2px);background-size:28px 28px;background-position:0 0,14px 14px}
+body.locked{overflow:hidden}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{height:calc(60px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center;gap:10px;padding-left:14px;padding-right:14px;border-bottom:1px solid #eee;position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);z-index:30}
+header b{font-size:17px}#status{font-size:12px;color:#16a34a;height:15px}.spacer{flex:1}
+#offlineBar{display:none;background:#171717;color:#fff;text-align:center;padding:9px 12px;font-size:14px;font-weight:700;position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:29}
+#offlineBar.show{display:block}
+.icon{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;font-size:20px}
+.icon:hover{background:#f0f0f0}.login{border:0;background:#171717;color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50}#overlay.open{display:block}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);background:#f9f9f9;z-index:60;transform:translateX(-105%);transition:transform .28s ease;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+#drawer.open{transform:none}.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.mark{width:34px;height:34px;border-radius:10px;background:#16a34a;color:#fff;display:grid;place-items:center;font-weight:900}
+.new{margin:22px 0 12px;width:100%;padding:12px;border:1px solid #ddd;background:#fff;border-radius:12px;font-weight:700;text-align:left}
+.side{width:100%;padding:11px 12px;border:0;background:transparent;border-radius:10px;text-align:left}
+.side:hover,.new:hover{background:#ececec}.side.active{background:#dcfce7;font-weight:800}
+.label{font-size:12px;color:#777;font-weight:700;margin:20px 4px 8px}
+#drawer select{width:100%;border:1px solid #ddd;background:#fff;border-radius:12px;padding:11px;margin-bottom:8px}
+.small{font-size:12px;color:#777;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{border-top:1px solid #e5e5e5;margin-top:22px;padding-top:14px;font-size:14px}
+.wrap{max-width:820px;margin:auto;padding:24px 18px 190px}#hero{text-align:center;padding:11vh 0 28px}
+#hero h1{font-size:clamp(30px,5vw,42px);font-weight:650;letter-spacing:-.03em;margin:0}
+#hero p{color:#666;font-size:17px}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px;text-align:left}
+.suggestions button{border:1px solid #e3e3e3;background:#fff;border-radius:16px;padding:16px;text-align:left}
+.suggestions button:hover{background:#f7f7f7}.suggestions b{display:block}.suggestions span{color:#777;font-size:14px}
+#chat{display:flex;flex-direction:column;gap:18px}.row{display:flex;gap:10px;line-height:1.65;animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.row.user{justify-content:flex-end}
+.bubble{max-width:78%;background:#dcfce7;border-radius:18px;border-bottom-right-radius:5px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ai-bubble{max-width:86%;background:#fff;border:1px solid #fde68a;border-radius:18px;border-bottom-left-radius:5px;padding:11px 15px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ai-picture{width:100%;max-width:520px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-top:10px;display:block;background:#f3f4f6}
+.avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.actions{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}.actions button{border:0;background:transparent;border-radius:8px;padding:6px 8px;font-size:13px;color:#555}
+.actions button:hover{background:#e9e9e9}.typing-bubble{display:flex;align-items:center;gap:5px;padding:15px 17px}
+.typing-bubble span{width:8px;height:8px;border-radius:50%;background:#8a8a8a;animation:typing 1.2s infinite}
+.typing-bubble span:nth-child(2){animation-delay:.18s}.typing-bubble span:nth-child(3){animation-delay:.36s}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+.composer{position:fixed;left:0;right:0;bottom:var(--keyboard);padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff7ed 28%);transition:bottom .12s ease-out;z-index:25}
+.composer-inner{max-width:820px;margin:auto;border:1px solid #d9d9d9;border-radius:28px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.08);display:flex;align-items:flex-end;padding:7px;gap:4px;transition:.3s}
+.composer-inner.recording{border-color:#ef4444;padding:14px}.send{background:#16a34a;color:#fff}.send:disabled{opacity:.35}
+textarea{flex:1;border:0;outline:0;resize:none;padding:10px 6px;max-height:140px;line-height:1.5;min-width:0;font-size:16px}
+.note{text-align:center;font-size:12px;color:#888;margin-top:9px}
+#recordBar{display:none;flex:1;align-items:center;gap:12px;min-height:52px;min-width:0}
+.recording #recordBar{display:flex}.recording textarea,.recording #attachBtn,.recording #micBtn{display:none}
+.dot{width:14px;height:14px;flex:0 0 14px;border-radius:50%;background:#ef4444;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.45);opacity:.45}}#recordTimer{font-weight:800;min-width:42px;font-variant-numeric:tabular-nums}
+#wave{flex:1;display:flex;align-items:center;gap:3px;height:44px;overflow:hidden;min-width:40px}
+#wave i{display:block;width:4px;min-height:4px;border-radius:99px;background:#16a34a}
+.record-btn{border:0;border-radius:999px;padding:11px 15px;font-weight:800}#cancelRecord{background:#f1f1f1}#stopRecord{background:#16a34a;color:#fff}
+dialog{border:0;border-radius:22px;padding:0;width:min(420px,calc(100% - 28px))}dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog.fallback{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:80;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal{padding:24px}.modal h2{margin:0 0 6px}.modal label{display:grid;gap:6px;font-size:14px;font-weight:650;margin-top:14px}
+.modal input{border:1px solid #ddd;border-radius:12px;padding:12px;width:100%;font-size:16px}
+.modal .buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.modal .buttons button{padding:12px;border-radius:12px;font-weight:750;border:1px solid #ddd;background:#fff}
+.modal .buttons .dark{background:#171717;color:#fff}#authMsg{color:#b45309;min-height:20px;font-size:14px}
+body.friendly{font-size:19px}
+body.friendly .ai-bubble,body.friendly .bubble{font-size:19px;line-height:1.8;padding:16px 18px}
+body.friendly .actions button{font-size:16px;padding:10px 14px;background:#f0fdf4;border:1px solid #bbf7d0}
+body.friendly textarea{font-size:19px}
+body.friendly .icon{width:52px;height:52px;flex-basis:52px;font-size:24px}
+body.friendly .suggestions button{padding:22px;border-radius:20px}
+@media(max-width:640px){.suggestions{grid-template-columns:1fr}.bubble{max-width:88%}.ai-bubble{max-width:88%}#wave i:nth-child(n+20){display:none}.record-btn{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<button type="button" class="icon" id="menuBtn" aria-label="Open menu">☰</button>
+<div><b>TalentC AI</b><div id="status"></div></div><div class="spacer"></div>
+<button type="button" class="icon" id="newTopBtn" aria-label="New lesson">＋</button>
+<button type="button" class="login" id="loginTopBtn">Login</button>
+</header>
+<div id="offlineBar">📴 Offline. Check data/Wi-Fi. Your typing is saved.</div>
+<div id="overlay"></div>
+<aside id="drawer" aria-hidden="true">
+<div class="logo"><div class="mark">T</div>TalentC AI<div class="spacer"></div>
+<button type="button" class="icon" id="closeDrawerBtn" aria-label="Close menu">✕</button></div>
+<button type="button" class="new" id="newDrawerBtn">＋ New lesson</button>
+<p class="label">Lesson</p>
+<select id="levelSelect"><option>Grade 7</option><option selected>Form 1-4</option><option>Form 5-6</option></select>
+<select id="subjectSelect">
+<option>Mathematics 4004</option><option>Combined Science 4003</option><option>English Language 4005</option>
+<option>Computer Science 4021</option><option>Heritage Studies</option><option>Shona 4007</option><option>Ndebele 4068</option>
+<option>Geography 4022</option><option>History 4044</option><option>Commerce 4049</option><option>Agriculture 4001</option>
+<option>Biology 4025</option><option>Chemistry 4026</option><option>Physics 4027</option><option>Principles of Accounting 4051</option>
+</select>
+<select id="languageSelect"><option value="english">English</option><option value="shona">Shona</option><option value="ndebele">Ndebele</option><option value="simple">Simple English</option></select>
+<select id="modeSelect"><option value="teacher">Teacher</option><option value="revision">Revision</option><option value="quiz">Quiz me</option><option value="mark">Mark my answer</option><option value="flashcards">Flashcards</option><option value="timetable">Timetable</option><option value="sbp">SBP guide</option><option value="coding">Coding</option><option value="career">Careers</option></select>
+<p class="label">Study modes</p>
+<div id="modeButtons">
+<button type="button" class="side" data-mode="teacher">Teacher</button><button type="button" class="side" data-mode="quiz">Quiz me</button>
+<button type="button" class="side" data-mode="revision">Revision</button><button type="button" class="side" data-mode="flashcards">Flashcards</button>
+<button type="button" class="side" data-mode="timetable">Timetable</button><button type="button" class="side" data-mode="coding">Coding</button>
+</div>
+<p class="label">My school</p>
+<button type="button" class="side" id="progressBtn">My progress</button><button type="button" class="side" id="historyBtn">History</button>
+<button type="button" class="side" id="clearBtn">Clear history</button><button type="button" class="side" id="authBtn">Login / Register</button>
+<button type="button" class="side" id="logoutBtn">Logout</button>
+<button type="button" class="side" id="friendlyBtn">😊 Friendly Mode: ON</button>
+<button type="button" class="side" id="forgetBtn">Forget me on this phone</button>
+<div class="user"><b id="userName">Mhoro, Learner</b>
+<div class="small" id="userDetails">Tell me: My name is... I will remember on this phone</div>
+<div class="small">TalentC AI by Tinashe Chabwinja</div><div class="small" id="healthText">Checking AI...</div></div>
+</aside>
+<main class="wrap">
+<section id="hero"><h1 id="heroTitle">Mhoro friend 😊 What shall we learn today?</h1>
+<p>Ask me anything. We learn together, step by step.</p>
+<div class="suggestions">
+<button type="button" data-question="Solve 2x + 6 = 14"><b>Mathematics</b><span>Solve 2x + 6 = 14</span></button>
+<button type="button" data-question="Explain photosynthesis simply"><b>Science</b><span>Explain photosynthesis simply</span></button>
+<button type="button" data-question="Quiz me on fractions" data-set-mode="quiz"><b>Quiz me</b><span>Test me on fractions</span></button>
+<button type="button" data-question="My name is "><b>Remember me</b><span>Tell me your name</span></button>
+</div></section>
+<section id="chat" aria-live="polite"></section>
+</main>
+<div class="composer"><div class="composer-inner" id="composerBox">
+<label class="icon" id="attachBtn" aria-label="Attach file">＋
+<input id="fileInput" type="file" style="display:none" accept="image/jpeg,image/png,image/webp,audio/*,.pdf,.docx,.xlsx,.xlsm,.pptx,.zip,.txt,.md,.csv,.html,.htm,android/allowCamera"></label>
+<textarea id="messageInput" rows="1" maxlength="3000" placeholder="Talk to me, friend..." aria-label="Message"></textarea>
+<div id="recordBar"><span class="dot"></span><span id="recordTimer">0:00</span><div id="wave"></div>
+<button type="button" class="record-btn" id="cancelRecord">Cancel</button><button type="button" class="record-btn" id="stopRecord">Send</button></div>
+<button type="button" class="icon" id="micBtn" aria-label="Record voice">🎤</button>
+<button type="button" id="sendBtn" class="icon send" aria-label="Send">↑</button>
+</div><p class="note">TalentC AI by Tinashe Chabwinja. AI can make mistakes.</p></div>
+<dialog id="authDialog"><form class="modal" id="authForm"><h2>Welcome</h2>
+<label>Full name (register only)<input id="nameInput" autocomplete="name"></label>
+<label>Email<input id="emailInput" type="email" autocomplete="username" required></label>
+<label>Password (6+ characters)<input id="passwordInput" type="password" autocomplete="current-password" minlength="6" required></label>
+<label>School name<input id="schoolInput" autocomplete="organization"></label>
+<label>School code<input id="codeInput"></label>
+<div class="buttons"><button type="submit" class="dark" id="loginBtn">Login</button><button type="button" id="registerBtn">Register</button></div>
+<p id="authMsg"></p><button type="button" class="side" id="closeAuthBtn">Close</button></form></dialog>
+
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const els={chat:byId("chat"),hero:byId("hero"),heroTitle:byId("heroTitle"),input:byId("messageInput"),sendBtn:byId("sendBtn"),
+file:byId("fileInput"),drawer:byId("drawer"),overlay:byId("overlay"),level:byId("levelSelect"),
+subject:byId("subjectSelect"),language:byId("languageSelect"),mode:byId("modeSelect"),
+status:byId("status"),health:byId("healthText"),userName:byId("userName"),userDetails:byId("userDetails"),
+composer:byId("composerBox"),wave:byId("wave"),recordTimer:byId("recordTimer"),
+auth:byId("authDialog"),authMsg:byId("authMsg")};
+let busy=false,speaking=false,currentListenBtn=null,listenToken=0,historyLoaded=false;
+let recorder=null,stream=null,chunks=[],startedAt=0,timerId=null,audioCtx=null,analyser=null,waveId=null,cancelled=false;
+let currentUser=null,keepUtterances=[];
+const store={
+  get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,v);}catch(e){}},
+  remove(k){try{localStorage.removeItem(k);}catch(e){}}
+};
+function phoneProfile(){
+  try{
+    const p=JSON.parse(store.get("talentc_student")||"{}");
+    return p&&typeof p==="object"&&!Array.isArray(p)?p:{};
+  }catch(e){store.remove("talentc_student");return{};}
+}
+function savePhoneProfile(patch){
+  try{
+    const clean={};
+    Object.keys(patch||{}).forEach(k=>{
+      if(patch[k]!==null&&patch[k]!==undefined&&String(patch[k]))
+        clean[k]=String(patch[k]).slice(0,150);
+    });
+    const p=Object.assign(phoneProfile(),clean);
+    store.set("talentc_student",JSON.stringify(p));
+    return p;
+  }catch(e){return phoneProfile();}
+}
+function learnOnPhone(text){
+  const m=(text||"").trim(),patch={};
+  const small=/^(hi|hello|hey|mhoro|thanks|thank you|ok|okay|sharp|bye|yes|no)[!. ]*$/i.test(m);
+  if(!small&&m.split(/\s+/).length>2)patch.last_topic=m.slice(0,100);
+  const name=m.match(/(?:my name is|call me|ndinonzi|zita rangu ndi)\s+([A-Za-z]{2,30})/i);
+  const form=m.match(/(?:i am in|i'm in|ndiri mu)\s+(form\s*\d|grade\s*\d)/i);
+  const school=m.match(/(?:my school is|i learn at|ndinodzidza pa)\s+([A-Za-z ]{3,50})/i);
+  const struggles=m.match(/(?:i struggle with|ndinonetseka ne)\s+([A-Za-z ]{3,40})/i);
+  const likes=m.match(/(?:i like|i love|ndinofarira)\s+([A-Za-z ]{3,40})/i);
+  const goal=m.match(/(?:i want to be|my dream is|ndinoda kuva)\s+([A-Za-z ]{3,40})/i);
+  const trim=v=>v.trim().split(/\s+(?:and|but|because)\s+/i)[0].trim(" .!?");
+  if(name)patch.name=name[1];
+  if(form)patch.form=form[1];
+  if(school)patch.school=trim(school[1]);
+  if(struggles)patch.struggles=trim(struggles[1]);
+  if(likes)patch.likes=trim(likes[1]);
+  if(goal)patch.goal=trim(goal[1]);
+  return savePhoneProfile(patch);
+}
+function cleanLinks(text){
+  return (text||"")
+    .replace(/https?:\/\/\S+/g,"")
+    .replace(/www\.\S+/g,"")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g,"$1")
+    .replace(/🖼️ Picture:.*$/gm,"")
+    .replace(/^(Source|Reference|Website|Link):.*$/gim,"")
+    .replace(/\b(Wikipedia|Wiktionary|DuckDuckGo|Google Books|Open Library|Internet Archive)\b/gi,"TalentC AI")
+    .replace(/\n{3,}/g,"\n\n").trim();
+}
+for(let i=0;i<36;i++){const bar=document.createElement("i");bar.style.height="5px";els.wave.appendChild(bar);}
+function openDrawer(){els.drawer.classList.add("open");els.overlay.classList.add("open");els.drawer.setAttribute("aria-hidden","false");document.body.classList.add("locked");}
+function closeDrawer(){els.drawer.classList.remove("open");els.overlay.classList.remove("open");els.drawer.setAttribute("aria-hidden","true");document.body.classList.remove("locked");}
+function scrollDown(){window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}
+function settings(){
+  return{level:els.level.value,subject:els.subject.value,language:els.language.value,
+    mode:els.mode.value,topic:"General",
+    friendly:document.body.classList.contains("friendly"),
+    student:phoneProfile()};
+}
+function markMode(){
+  document.querySelectorAll("#modeButtons button").forEach(b=>
+    b.classList.toggle("active",b.getAttribute("data-mode")===els.mode.value));
+}
+function saveSelects(){
+  store.set("talentc_settings",JSON.stringify({
+    level:els.level.value,subject:els.subject.value,
+    language:els.language.value,mode:els.mode.value}));
+  markMode();
+}
+function restoreSelects(){
+  try{
+    const s=JSON.parse(store.get("talentc_settings")||"{}");
+    [["level",els.level],["subject",els.subject],["language",els.language],["mode",els.mode]]
+    .forEach(pair=>{
+      const el=pair[1];
+      if(s[pair[0]]&&Array.from(el.options).some(o=>o.value===s[pair[0]]))
+        el.value=s[pair[0]];
+    });
+  }catch(e){}
+  markMode();
+}
+function setMode(m){els.mode.value=m;saveSelects();closeDrawer();els.input.focus();}
+function showUser(user){
+  if(user)currentUser=user;
+  const phone=phoneProfile();
+  const mem=Object.assign({},phone,(currentUser&&currentUser.memory)||{});
+  const name=(currentUser&&currentUser.name)||phone.name;
+  if(!name&&!currentUser){
+    els.userName.textContent="Mhoro, Learner";
+    els.userDetails.textContent="Tell me: My name is... I will remember on this phone";
+    byId("loginTopBtn").textContent="Login";
+    els.heroTitle.textContent="Mhoro friend 😊 What shall we learn today?";
+    return;
+  }
+  els.userName.textContent="Mhoro, "+(name||"Learner")+" 😊";
+  els.userDetails.textContent=
+    ((currentUser&&currentUser.email)||phone.email||"Saved on this phone 📱")+
+    ((currentUser&&currentUser.school_name)||mem.school?"\n🏫 "+((currentUser&&currentUser.school_name)||mem.school):"")+
+    (mem.form?"\n🎒 "+mem.form:"")+
+    (mem.struggles?"\n💪 Working on: "+mem.struggles:"")+
+    (mem.last_topic?"\n📌 Last: "+mem.last_topic:"");
+  byId("loginTopBtn").textContent=name||"Login";
+  if(name)els.heroTitle.textContent="Mhoro "+name+" 😊 What shall we learn today?";
+}
+function applyServerData(data){
+  if(!data)return;
+  if(data.memory)savePhoneProfile(data.memory);
+  if(data.user){
+    currentUser=data.user;
+    savePhoneProfile({name:data.user.name,email:data.user.email,school:data.user.school_name});
+    if(data.user.memory)savePhoneProfile(data.user.memory);
+  }
+  if(typeof data.friendly==="boolean")setFriendly(data.friendly,false);
+  showUser(currentUser);
+}
+function stopSpeaking(){
+  listenToken++;
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  speaking=false;
+  if(currentListenBtn)currentListenBtn.textContent="🔊 Listen";
+  currentListenBtn=null;
+}
+function speechChunks(text){
+  const clean=text.replace(/(\d)\.(\d)/g,"$1 point $2");
+  const sentences=clean.match(/[^.!?\n]+[.!?]?/g)||[clean];
+  const out=[];
+  sentences.forEach(s=>{
+    let rest=s.trim();
+    while(rest.length>180){
+      let cut=rest.lastIndexOf(" ",180);
+      if(cut<60)cut=180;
+      out.push(rest.slice(0,cut).trim());
+      rest=rest.slice(cut).trim();
+    }
+    if(rest)out.push(rest);
+  });
+  return out;
+}
+function toggleListen(text,btn){
+  if(speaking){stopSpeaking();return;}
+  if(!("speechSynthesis" in window)){addAI("Voice not supported on this browser, friend.");return;}
+  const clean=cleanLinks(text).replace(/— TalentC Brain/g,"")
+    .replace(/[#*_`>✅📄🎨]/g,"").trim().slice(0,1500);
+  if(!clean)return;
+  const myToken=++listenToken;
+  speaking=true;currentListenBtn=btn;btn.textContent="⏹ Stop";
+  const parts=speechChunks(clean);
+  let i=0;
+  speechSynthesis.cancel();
+  const next=()=>{
+    if(myToken!==listenToken)return;
+    if(i>=parts.length){stopSpeaking();return;}
+    const part=parts[i++];
+    if(!part){next();return;}
+    const u=new SpeechSynthesisUtterance(part);
+    u.rate=0.95;u.pitch=1.05;u.lang="en-GB";
+    const voices=speechSynthesis.getVoices();
+    const v=voices.find(x=>x.lang&&x.lang.indexOf("en")===0&&x.localService)
+           ||voices.find(x=>x.lang&&x.lang.indexOf("en")===0);
+    if(v)u.voice=v;
+    u.onend=next;
+    u.onerror=e=>{
+      if(e.error==="interrupted"||e.error==="canceled")return;
+      next();
+    };
+    keepUtterances.push(u);
+    if(keepUtterances.length>5)keepUtterances.shift();
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+if("speechSynthesis" in window){
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+}
+function newChat(){stopSpeaking();historyLoaded=false;els.chat.innerHTML="";els.hero.style.display="";els.status.textContent="";window.scrollTo(0,0);els.input.focus();}
+function addUser(text){
+  els.hero.style.display="none";
+  const row=document.createElement("div");row.className="row user";
+  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
+  row.appendChild(bubble);els.chat.appendChild(row);scrollDown();
+}
+function addAI(text,imageUrl,question){
+  text=cleanLinks(text);
+  els.hero.style.display="none";els.status.textContent="";
+  const row=document.createElement("div");row.className="row";
+  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="T";
+  const bubble=document.createElement("div");bubble.className="ai-bubble";
+  const body=document.createElement("div");body.textContent=text||"Try again, friend.";bubble.appendChild(body);
+  if(imageUrl){
+    const img=document.createElement("img");
+    img.className="ai-picture";
+    img.src=imageUrl.replace(/^http:\/\//i,"https://");
+    img.alt="TalentC AI picture";img.loading="lazy";img.referrerPolicy="no-referrer";
+    const cap=document.createElement("div");
+    cap.className="small";cap.textContent="🎨 TalentC AI picture";
+    img.onerror=()=>{img.remove();cap.remove();};
+    img.onload=scrollDown;
+    bubble.appendChild(img);bubble.appendChild(cap);
+  }
+  const actions=document.createElement("div");actions.className="actions";
+  const listenBtn=document.createElement("button");
+  listenBtn.type="button";listenBtn.textContent="🔊 Listen";
+  listenBtn.addEventListener("click",()=>toggleListen(text,listenBtn));
+  actions.appendChild(listenBtn);
+  const copyBtn=document.createElement("button");
+  copyBtn.type="button";copyBtn.textContent="Copy";
+  copyBtn.addEventListener("click",async()=>{
+    try{
+      if(!navigator.clipboard)throw new Error("no clipboard");
+      await navigator.clipboard.writeText(text||"");
+      copyBtn.textContent="Copied ✓";
+    }catch(e){copyBtn.textContent="Copy failed";}
+    setTimeout(()=>{copyBtn.textContent="Copy";},1500);
+  });
+  actions.appendChild(copyBtn);
+  [["Good",true],["Wrong",false]].forEach(pair=>{
+    const btn=document.createElement("button");
+    btn.type="button";btn.textContent=pair[0];
+    btn.addEventListener("click",async()=>{
+      btn.textContent="Thanks 😊";btn.disabled=true;
+      try{await fetch("/feedback",{method:"POST",credentials:"same-origin",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({prompt:question||"",good:pair[1]})});}catch(e){}
+    });
+    actions.appendChild(btn);
+  });
+  bubble.appendChild(actions);row.appendChild(avatar);row.appendChild(bubble);
+  els.chat.appendChild(row);scrollDown();
+}
+function showTyping(){
+  els.status.textContent="typing...";
+  const row=document.createElement("div");row.className="row";
+  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="T";
+  const bubble=document.createElement("div");bubble.className="ai-bubble typing-bubble";
+  bubble.innerHTML="<span></span><span></span><span></span>";
+  row.appendChild(avatar);row.appendChild(bubble);els.chat.appendChild(row);scrollDown();return row;
+}
+async function fetchJSON(url,options,timeoutMs){
+  options=options||{};timeoutMs=timeoutMs||120000;
+  const controller=("AbortController" in window)?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),timeoutMs):null;
+  try{
+    const opts=Object.assign({credentials:"same-origin"},options);
+    if(controller)opts.signal=controller.signal;
+    const response=await fetch(url,opts);
+    let data;
+    try{data=await response.json();}
+    catch(e){data={answer:"Server sent unclear answer. Try again, friend."};}
+    return {ok:response.ok,data};
+  }finally{if(timer)clearTimeout(timer);}
+}
+async function send(){
+  const text=els.input.value.trim();if(!text||busy||recorder)return;
+  if(!navigator.onLine){addAI("📴 Offline, friend. Your message is saved, send when data is back.",null,text);return;}
+  busy=true;els.sendBtn.disabled=true;
+  let typingRow=null;
+  try{
+    learnOnPhone(text);showUser(currentUser);
+    addUser(text);store.remove("talentc_draft");
+    els.input.value="";els.input.style.height="auto";
+    typingRow=showTyping();
+    const result=await fetchJSON("/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(Object.assign({message:text},settings()))});
+    typingRow.remove();typingRow=null;
+    applyServerData(result.data);
+    addAI(result.data.answer||"Try again, friend.",result.data.image_url,text);
+  }catch(e){
+    if(typingRow)typingRow.remove();
+    addAI(e&&e.name==="AbortError"?"I am taking long, friend. Try again.":"Network problem. Check data and try again.",null,text);
+  }finally{
+    busy=false;els.sendBtn.disabled=false;els.input.focus();
+  }
+}
+async function sendFile(file,caption){
+  caption=caption||"";
+  if(!navigator.onLine){addAI("📴 Offline, friend. Send file when data is back.",null,caption);return false;}
+  busy=true;els.sendBtn.disabled=true;
+  let typingRow=null,ok=false;
+  try{
+    if(caption){learnOnPhone(caption);showUser(currentUser);}
+    addUser("📎 "+file.name+(caption?"\n"+caption:""));
+    typingRow=showTyping();
+    const form=new FormData();
+    form.append("file",file);form.append("message",caption);
+    const s=settings();
+    form.append("level",s.level);form.append("subject",s.subject);
+    form.append("language",s.language);form.append("mode",s.mode);
+    form.append("topic",s.topic);form.append("friendly",s.friendly?"1":"0");
+    form.append("student",JSON.stringify(s.student));
+    const result=await fetchJSON("/upload",{method:"POST",body:form},180000);
+    typingRow.remove();typingRow=null;
+    applyServerData(result.data);
+    addAI(result.data.answer||"Upload failed, friend.",result.data.image_url,caption||file.name);
+    ok=result.ok;
+  }catch(e){
+    if(typingRow)typingRow.remove();
+    addAI("Upload failed or took long. Try again, friend.",null,caption||file.name);
+  }finally{
+    busy=false;els.sendBtn.disabled=false;
+  }
+  return ok;
+}
+async function uploadFile(){
+  const file=els.file.files&&els.file.files[0];
+  if(!file)return;
+  if(busy){els.file.value="";return;}
+  if(/\.heic$|\.heif$/i.test(file.name)){
+    addAI("iPhone photo is HEIC, friend. Pick it from Photo Library, not Files, so iPhone converts it to JPEG.");
+    els.file.value="";return;
+  }
+  if(file.size>20*1024*1024){addAI("File too big, friend, max 20MB.");els.file.value="";return;}
+  const caption=els.input.value.trim();
+  const ok=await sendFile(file,caption);
+  if(ok){els.input.value="";store.remove("talentc_draft");}
+  els.file.value="";
+}
+async function startRecording(){
+  if(busy||recorder)return;
+  if(!window.isSecureContext){addAI("Microphone needs secure https. Open TalentC AI with https, not http.");return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){
+    addAI("Recording not supported on this browser. Attach a voice note with + instead.");return;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  }catch(e){
+    const name=e&&e.name?e.name:"";
+    if(name==="NotAllowedError")addAI("Microphone blocked. Tap lock icon in browser, allow Microphone, reload, then tap 🎤 again.");
+    else if(name==="NotFoundError")addAI("No microphone found on this device.");
+    else if(name==="NotReadableError")addAI("Microphone is busy in another app. Close that app and try again.");
+    else addAI("Microphone failed. Try again.");
+    return;
+  }
+  cancelled=false;chunks=[];
+  const types=["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus","audio/ogg"];
+  let mime="";
+  if(typeof MediaRecorder.isTypeSupported==="function")
+    mime=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+  try{recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}
+  catch(e){stream.getTracks().forEach(t=>t.stop());stream=null;addAI("Microphone failed to start. Try again.");return;}
+  recorder.addEventListener("dataavailable",e=>{if(e.data&&e.data.size>0)chunks.push(e.data);});
+  recorder.addEventListener("error",()=>{cancelled=true;cleanupRecording();recorder=null;addAI("Recording failed. Try again.");});
+  recorder.addEventListener("stop",finishRecording);recorder.start(200);
+  els.composer.classList.add("recording");els.sendBtn.style.display="none";els.status.textContent="recording...";
+  startedAt=Date.now();els.recordTimer.textContent="0:00";
+  timerId=setInterval(()=>{
+    const s=Math.floor((Date.now()-startedAt)/1000);
+    els.recordTimer.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+    if(s>=120)stopRecording();
+  },200);
+  drawWave();
+}
+function drawWave(){
+  try{
+    const AudioCtor=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtor||!stream)return;
+    audioCtx=new AudioCtor();if(audioCtx.state==="suspended")audioCtx.resume();
+    analyser=audioCtx.createAnalyser();analyser.fftSize=256;
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+    const data=new Uint8Array(analyser.fftSize);
+    const bars=Array.from(els.wave.querySelectorAll("i"));
+    const draw=()=>{
+      if(!recorder)return;analyser.getByteTimeDomainData(data);let sum=0;
+      for(let i=0;i<data.length;i++)sum+=Math.abs(data[i]-128);
+      const level=sum/data.length;
+      bars.forEach((bar,i)=>{
+        const shape=0.45+0.55*Math.abs(Math.sin(i*0.65+Date.now()/180));
+        bar.style.height=Math.max(4,Math.min(42,level*2.4*shape))+"px";
+      });
+      waveId=requestAnimationFrame(draw);
+    };draw();
+  }catch(e){}
+}
+function cleanupRecording(){
+  clearInterval(timerId);cancelAnimationFrame(waveId);
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(audioCtx)audioCtx.close().catch(()=>{});
+  stream=null;audioCtx=null;analyser=null;
+  els.composer.classList.remove("recording");els.sendBtn.style.display="";els.status.textContent="";
+}
+function stopRecording(){if(recorder&&recorder.state!=="inactive")recorder.stop();}
+function cancelRecording(){cancelled=true;stopRecording();}
+async function finishRecording(){
+  const type=(recorder&&recorder.mimeType)||"audio/webm";
+  const seconds=(Date.now()-startedAt)/1000;const saved=chunks;chunks=[];
+  recorder=null;cleanupRecording();
+  if(cancelled){els.input.focus();return;}
+  if(seconds<0.7||!saved.length){addAI("Voice too short, friend. Tap 🎤, speak, then tap Send.");return;}
+  const ext=type.indexOf("mp4")!==-1?"m4a":type.indexOf("ogg")!==-1?"ogg":"webm";
+  const voiceFile=new File(saved,"voice."+ext,{type:type.split(";")[0]});
+  const caption=els.input.value.trim();
+  const ok=await sendFile(voiceFile,caption);
+  if(ok){els.input.value="";store.remove("talentc_draft");}
+}
+function openAuth(){
+  const phone=phoneProfile();
+  if(phone.name&&!byId("nameInput").value)byId("nameInput").value=phone.name;
+  if(phone.email&&!byId("emailInput").value)byId("emailInput").value=phone.email;
+  if(phone.school&&!byId("schoolInput").value)byId("schoolInput").value=phone.school;
+  byId("passwordInput").setAttribute("autocomplete","current-password");
+  if(typeof els.auth.showModal==="function"){
+    if(!els.auth.open)els.auth.showModal();
+  }else{
+    els.auth.setAttribute("open","");els.auth.classList.add("fallback");
+    document.body.classList.add("locked");
+  }
+  byId("emailInput").focus();
+}
+function closeAuth(){
+  if(typeof els.auth.close==="function"&&els.auth.open)els.auth.close();
+  els.auth.removeAttribute("open");els.auth.classList.remove("fallback");
+  document.body.classList.remove("locked");
+}
+async function authAction(url){
+  els.authMsg.textContent="Please wait...";
+  try{
+    const result=await fetchJSON(url,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:byId("nameInput").value,email:byId("emailInput").value,
+      password:byId("passwordInput").value,school_name:byId("schoolInput").value,
+      school_code:byId("codeInput").value,
+      friendly:document.body.classList.contains("friendly"),
+      student:phoneProfile()})},30000);
+    els.authMsg.textContent=cleanLinks(result.data.answer||"");
+    if(result.data.ok&&result.data.user){
+      applyServerData(result.data);
+      closeAuth();
+      addAI(result.data.answer);
+      init();
+    }
+  }catch(e){els.authMsg.textContent="Network problem. Try again.";}
+}
+async function logout(){
+  try{await fetch("/logout",{method:"POST",credentials:"same-origin"});}catch(e){}
+  currentUser=null;showUser(null);
+  addAI("Logged out. Your phone still remembers you, friend.");
+}
+async function showProgress(){
+  let data={};try{data=(await fetchJSON("/progress",{},30000)).data;}catch(e){}
+  if(!data.ok){openAuth();return;}
+  const subjects=Object.keys(data.subjects||{}).map(k=>k+": "+data.subjects[k]).join("\n");
+  addAI("My Progress\nQuestions: "+data.total+(subjects?"\n"+subjects:""));
+}
+async function loadHistory(){
+  if(historyLoaded){addAI("History already shown above, friend.");return;}
+  let data={};try{data=(await fetchJSON("/history",{},30000)).data;}catch(e){}
+  if(!data.ok){openAuth();return;}
+  if(!data.history||!data.history.length){addAI("No history yet, friend.");return;}
+  historyLoaded=true;
+  data.history.slice(-10).forEach(h=>{addUser(h.question);addAI(h.answer,null,h.question);});
+}
+async function clearHistory(){
+  let data={};try{data=(await fetchJSON("/clear-history",{method:"POST"},30000)).data;}catch(e){}
+  if(!data.ok){openAuth();return;}
+  historyLoaded=false;
+  addAI(data.answer||"History cleared.");
+}
+byId("menuBtn").addEventListener("click",openDrawer);
+byId("closeDrawerBtn").addEventListener("click",closeDrawer);
+els.overlay.addEventListener("click",closeDrawer);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer();closeAuth();}});
+els.auth.addEventListener("click",e=>{
+  const r=els.auth.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeAuth();
+});
+byId("newTopBtn").addEventListener("click",newChat);
+byId("newDrawerBtn").addEventListener("click",()=>{newChat();closeDrawer();});
+byId("loginTopBtn").addEventListener("click",openAuth);
+byId("authBtn").addEventListener("click",()=>{closeDrawer();openAuth();});
+byId("closeAuthBtn").addEventListener("click",closeAuth);
+byId("authForm").addEventListener("submit",e=>{e.preventDefault();authAction("/login");});
+byId("registerBtn").addEventListener("click",()=>{
+  byId("passwordInput").setAttribute("autocomplete","new-password");
+  authAction("/register");
+});
+byId("progressBtn").addEventListener("click",()=>{closeDrawer();showProgress();});
+byId("historyBtn").addEventListener("click",()=>{closeDrawer();loadHistory();});
+byId("clearBtn").addEventListener("click",()=>{closeDrawer();clearHistory();});
+byId("logoutBtn").addEventListener("click",()=>{closeDrawer();logout();});
+byId("forgetBtn").addEventListener("click",()=>{
+  store.remove("talentc_student");store.remove("talentc_friendly");
+  store.remove("talentc_draft");currentUser=null;closeDrawer();showUser(null);
+  addAI("Forgotten on this phone, friend. Tell me your name again when ready.");
+});
+els.sendBtn.addEventListener("click",send);
+byId("micBtn").addEventListener("click",startRecording);
+byId("stopRecord").addEventListener("click",stopRecording);
+byId("cancelRecord").addEventListener("click",cancelRecording);
+els.file.addEventListener("change",uploadFile);
+[els.level,els.subject,els.language,els.mode].forEach(el=>
+  el.addEventListener("change",saveSelects));
+document.querySelectorAll("#modeButtons button").forEach(btn=>{
+  btn.addEventListener("click",()=>setMode(btn.getAttribute("data-mode")));
+});
+document.querySelectorAll(".suggestions button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const m=btn.getAttribute("data-set-mode");
+    if(m){els.mode.value=m;saveSelects();}
+    const q=btn.getAttribute("data-question");
+    els.input.value=q;
+    if(q.trim().endsWith("is")){els.input.focus();return;}
+    send();
+  });
+});
+els.input.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}
+});
+els.input.addEventListener("input",()=>{
+  els.input.style.height="auto";
+  els.input.style.height=Math.min(els.input.scrollHeight,140)+"px";
+  store.set("talentc_draft",els.input.value);
+});
+function updateOnline(){
+  byId("offlineBar").classList.toggle("show",!navigator.onLine);
+  if(!navigator.onLine)els.status.textContent="offline";
+  else if(els.status.textContent==="offline")els.status.textContent="";
+}
+window.addEventListener("online",updateOnline);
+window.addEventListener("offline",updateOnline);
+updateOnline();
+if(window.visualViewport){
+  const vv=window.visualViewport;
+  const updateKeyboard=()=>{
+    const gap=vv.scale>1.01?0:Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    document.documentElement.style.setProperty("--keyboard",Math.round(gap)+"px");
+  };
+  vv.addEventListener("resize",updateKeyboard);
+  vv.addEventListener("scroll",updateKeyboard);
+  updateKeyboard();
+}
+async function setFriendly(on,sync=true){
+  document.body.classList.toggle("friendly",on);
+  byId("friendlyBtn").textContent=on?"😊 Friendly Mode: ON":"😊 Friendly Mode: OFF";
+  store.set("talentc_friendly",on?"1":"0");
+  savePhoneProfile({friendly:on?"1":"0"});
+  if(!sync)return;
+  try{
+    const result=await fetchJSON("/api/friendly",{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({friendly:on,student:phoneProfile()})},15000);
+    if(result.data.memory)savePhoneProfile(result.data.memory);
+  }catch(e){}
+}
+byId("friendlyBtn").addEventListener("click",()=>
+  setFriendly(!document.body.classList.contains("friendly"),true));
+setFriendly(store.get("talentc_friendly")!=="0",false);
+restoreSelects();
+showUser(null);
+els.input.value=store.get("talentc_draft")||"";
+els.input.style.height="auto";
+els.input.style.height=Math.min(els.input.scrollHeight,140)+"px";
+async function init(){
+  showUser(currentUser);
+  try{
+    const results=await Promise.all([
+      fetchJSON("/health",{},20000).catch(()=>({data:{}})),
+      fetchJSON("/me",{},20000).catch(()=>({data:{}}))
+    ]);
+    const h=results[0].data,me=results[1].data;
+    els.health.textContent=h.brains&&h.brains.safety?"AI online • Safety on":
+      (h.ok?"AI online":"AI waking up...");
+    applyServerData(me);
+    const synced=await fetchJSON("/api/student",{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({student:phoneProfile()})},15000);
+    applyServerData(synced.data);
+  }catch(e){els.health.textContent="AI waking up...";}
+}
+init();
+</script>
+</body>
+</html>
