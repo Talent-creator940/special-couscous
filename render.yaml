@@ -1,0 +1,33 @@
+services:
+    - type: web
+    name: talentc-ai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+            - key: SECRET_KEY
+        generateValue: true
+            - key: DATABASE_URL
+        fromDatabase:
+          name: talentc-db
+          property: connectionString
+            - key: GROQ_API_KEY
+        sync: false
+            - key: OCR_SPACE_KEY
+        sync: false
+            - key: VISION_MODEL
+        value: qwen/qwen3.8-27b
+            - key: PYTHONUNBUFFERED
+        value: "1"
+
+databases:
+    - name: talentc-db
+    plan: free
+    region: frankfurt
+    databaseName: talentc
+    user: talentc
